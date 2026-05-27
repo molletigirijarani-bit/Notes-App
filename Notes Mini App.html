@@ -1,0 +1,375 @@
+# Modern Notes Mini App
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Notes App</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      background:linear-gradient(135deg,#141e30,#243b55);
+      padding:40px 20px;
+      overflow-x:hidden;
+    }
+
+    .app-title{
+      text-align:center;
+      color:white;
+      font-size:42px;
+      margin-bottom:35px;
+      text-shadow:0 0 15px rgba(255,255,255,0.4);
+      animation:fade 1s ease;
+    }
+
+    @keyframes fade{
+      from{
+        opacity:0;
+        transform:translateY(-30px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    .container{
+      max-width:1200px;
+      margin:auto;
+    }
+
+    .note-box{
+      background:rgba(255,255,255,0.12);
+      backdrop-filter:blur(14px);
+      padding:30px;
+      border-radius:30px;
+      box-shadow:0 10px 35px rgba(0,0,0,0.4);
+      margin-bottom:40px;
+      animation:pop 1s ease;
+    }
+
+    @keyframes pop{
+      from{
+        opacity:0;
+        transform:scale(0.8);
+      }
+      to{
+        opacity:1;
+        transform:scale(1);
+      }
+    }
+
+    .input-title,
+    .input-note{
+      width:100%;
+      border:none;
+      outline:none;
+      border-radius:18px;
+      padding:18px;
+      font-size:18px;
+      margin-bottom:20px;
+      transition:0.3s;
+    }
+
+    .input-note{
+      min-height:160px;
+      resize:none;
+    }
+
+    .input-title:focus,
+    .input-note:focus{
+      transform:scale(1.01);
+      box-shadow:0 0 15px rgba(255,255,255,0.4);
+    }
+
+    .btn-area{
+      display:flex;
+      gap:15px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      padding:14px 24px;
+      border:none;
+      border-radius:50px;
+      font-size:17px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+      color:white;
+      box-shadow:0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    button:hover{
+      transform:translateY(-4px) scale(1.03);
+    }
+
+    .add-btn{
+      background:#00c853;
+    }
+
+    .clear-btn{
+      background:#ff4757;
+    }
+
+    .notes-container{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+      gap:25px;
+    }
+
+    .note{
+      padding:25px;
+      border-radius:25px;
+      color:white;
+      position:relative;
+      overflow:hidden;
+      animation:slide 0.5s ease;
+      box-shadow:0 10px 30px rgba(0,0,0,0.35);
+      transition:0.3s;
+    }
+
+    .note:hover{
+      transform:translateY(-8px) scale(1.02);
+    }
+
+    @keyframes slide{
+      from{
+        opacity:0;
+        transform:translateY(50px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    .note h2{
+      margin-bottom:15px;
+      font-size:26px;
+      word-wrap:break-word;
+    }
+
+    .note p{
+      line-height:1.7;
+      font-size:17px;
+      word-wrap:break-word;
+      white-space:pre-wrap;
+    }
+
+    .date{
+      margin-top:20px;
+      font-size:14px;
+      opacity:0.8;
+    }
+
+    .delete-btn{
+      position:absolute;
+      top:18px;
+      right:18px;
+      width:42px;
+      height:42px;
+      border-radius:50%;
+      background:white;
+      color:red;
+      font-size:18px;
+      border:none;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .delete-btn:hover{
+      background:red;
+      color:white;
+      transform:rotate(180deg);
+    }
+
+    .empty-message{
+      text-align:center;
+      color:white;
+      font-size:22px;
+      opacity:0.7;
+      margin-top:40px;
+    }
+
+    @media(max-width:768px){
+
+      .app-title{
+        font-size:32px;
+      }
+
+      .note-box{
+        padding:22px;
+      }
+
+      .btn-area{
+        flex-direction:column;
+      }
+
+      button{
+        width:100%;
+      }
+
+    }
+
+  </style>
+
+</head>
+<body>
+
+  <div class="container">
+
+    <h1 class="app-title">📝 Smart Notes Mini App</h1>
+
+    <div class="note-box">
+
+      <input
+      type="text"
+      class="input-title"
+      id="title"
+      placeholder="Enter note title...">
+
+      <textarea
+      class="input-note"
+      id="noteText"
+      placeholder="Write your notes here..."></textarea>
+
+      <div class="btn-area">
+
+        <button class="add-btn" onclick="addNote()">
+          ➕ Add Note
+        </button>
+
+        <button class="clear-btn" onclick="clearAll()">
+          🗑 Clear All Notes
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="notes-container" id="notesContainer">
+
+    </div>
+
+    <div class="empty-message" id="emptyMessage">
+      No Notes Added Yet...
+    </div>
+
+  </div>
+
+  <script>
+
+    let notesContainer = document.getElementById("notesContainer");
+    let emptyMessage = document.getElementById("emptyMessage");
+
+    let colors = [
+      "linear-gradient(135deg,#ff6b6b,#ee5253)",
+      "linear-gradient(135deg,#6c5ce7,#341f97)",
+      "linear-gradient(135deg,#00b894,#00cec9)",
+      "linear-gradient(135deg,#0984e3,#0652DD)",
+      "linear-gradient(135deg,#fd79a8,#e84393)",
+      "linear-gradient(135deg,#f7971e,#ffd200)",
+      "linear-gradient(135deg,#11998e,#38ef7d)",
+      "linear-gradient(135deg,#fc466b,#3f5efb)"
+    ];
+
+    function addNote(){
+
+      let title = document.getElementById("title").value;
+      let noteText = document.getElementById("noteText").value;
+
+      if(title.trim() === "" || noteText.trim() === ""){
+        alert("Please fill all fields");
+        return;
+      }
+
+      emptyMessage.style.display = "none";
+
+      let note = document.createElement("div");
+      note.classList.add("note");
+
+      let randomColor = colors[Math.floor(Math.random()*colors.length)];
+
+      note.style.background = randomColor;
+
+      let currentDate = new Date();
+
+      let dateString = currentDate.toLocaleString();
+
+      note.innerHTML = `
+
+        <button class="delete-btn">✖</button>
+
+        <h2>${title}</h2>
+
+        <p>${noteText}</p>
+
+        <div class="date">📅 ${dateString}</div>
+
+      `;
+
+      let deleteBtn = note.querySelector(".delete-btn");
+
+      deleteBtn.addEventListener("click",function(){
+
+        note.style.transform = "scale(0.7)";
+        note.style.opacity = "0";
+
+        setTimeout(()=>{
+
+          note.remove();
+
+          if(notesContainer.children.length === 0){
+            emptyMessage.style.display = "block";
+          }
+
+        },300);
+
+      });
+
+      notesContainer.prepend(note);
+
+      document.getElementById("title").value = "";
+      document.getElementById("noteText").value = "";
+
+    }
+
+    function clearAll(){
+
+      if(notesContainer.children.length === 0){
+        alert("No notes to clear");
+        return;
+      }
+
+      notesContainer.innerHTML = "";
+
+      emptyMessage.style.display = "block";
+
+    }
+
+    document.getElementById("title")
+    .addEventListener("keypress",function(e){
+
+      if(e.key === "Enter"){
+        addNote();
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>
+```
